@@ -1,0 +1,14 @@
+{
+  "name": "regional-analysis-assistant",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c blue,green \"npm run start --prefix server\" \"npm run start --prefix client\"",
+    "dev:mock": "concurrently -n server,client -c blue,green \"cross-env LLM_PROVIDER=mock npm run start --prefix server\" \"npm run start --prefix client\"",
+    "test": "npm test --prefix server && npm test --prefix client -- --watch=false --browsers=ChromeHeadless"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3"
+  }
+}
