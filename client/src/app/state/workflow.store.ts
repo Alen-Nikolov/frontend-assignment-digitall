@@ -129,8 +129,8 @@ export class WorkflowStore {
           this.failAnalysis({ code: 'no_priorities', message: 'No priorities were proposed. Please try again.', retryable: true });
         } else {
           this.analyzedBriefing.set(briefing);
+          // Stay on the briefing step so the user can read the analysis; "Continue" moves on.
           this.analysisStatus.set('done');
-          this.goTo('priorities');
         }
         break;
       case 'failed':

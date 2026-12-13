@@ -35,10 +35,13 @@ describe('WorkflowStore', () => {
     store.setBriefing('A briefing');
   });
 
-  it('analyses, moves to priorities and exposes the proposed list', async () => {
+  it('analyses and stays on the briefing step until the user continues', async () => {
     await store.submitBriefing();
-    expect(store.step()).toBe('priorities');
+    expect(store.step()).toBe('briefing');
+    expect(store.hasAnalysis()).toBeTrue();
     expect(store.priorities().map((p) => p.text)).toEqual(['One', 'Two']);
+    await store.submitBriefing(); // "Continue"
+    expect(store.step()).toBe('priorities');
   });
 
   it('shows an error and allows retry with a fresh runId after a failed analysis', async () => {
@@ -58,7 +61,8 @@ describe('WorkflowStore', () => {
       return { status: 'completed' };
     };
     await store.submitBriefing();
-    expect(store.step()).toBe('priorities');
+    expect(store.analysisStatus()).toBe('done');
+    expect(store.step()).toBe('briefing');
     expect(new Set(ids).size).toBe(2);
   });
 
@@ -130,7 +134,7 @@ describe('WorkflowStore', () => {
     resolvers[1]({ status: 'completed' });
     await Promise.all([first, second]);
     expect(store.priorities().map((p) => p.id)).toEqual(['p1']);
-    expect(store.step()).toBe('priorities');
+    expect(store.hasAnalysis()).toBeTrue();
   });
 
   it('discards downstream work when the briefing is re-analysed, but not when unchanged', async () => {
