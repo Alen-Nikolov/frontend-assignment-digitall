@@ -1,12 +1,14 @@
-﻿# Regional Analysis Assistant
+# Regional Analysis Assistant
+
+> **Demo video:** [Watch the app in use](https://drive.google.com/file/d/1ebEggRnDVct_YaVdDLQuR5D9Fa5zl1N9/view?usp=sharing)
 
 A single-page app that turns a country/region briefing into recommendations in three steps:
-**Briefing â†’ Priorities â†’ Recommendations**. Built with Angular 20 + Angular Material (standalone components, signals) and a
+**Briefing → Priorities → Recommendations**. Built with Angular 20 + Angular Material (standalone components, signals) and a
 dependency-free Node.js SSE server.
 
 ## Setup
 
-Requirements: Node â‰¥ 22.18 (tested on 24), and Chrome for the client tests.
+Requirements: Node ≥ 22.18 (tested on 24), and Chrome for the client tests.
 
 ```bash
 npm install            # root: concurrently / cross-env
@@ -27,23 +29,23 @@ dev server proxies `/api` to the Node server.
 
 ```bash
 npm test                      # both suites
-npm test --prefix server      # node:test â€” 7 tests
-npm test --prefix client      # Karma/Jasmine â€” 26 specs
+npm test --prefix server      # node:test — 7 tests
+npm test --prefix client      # Karma/Jasmine — 26 specs
 ```
 
 ## Design decisions
 
 - **Three sequential steps** (Briefing, Priorities, Recommendations), one visible at a time, with a Material-styled stepper that only unlocks steps you have reached. Focus moves to the new step heading on navigation; each step has one clear primary action.
 - **UI:** Angular Material (cards, form fields, buttons, chips, progress, snackbar) with the Material 3 theme; light/dark follows the OS.
-- **Analysis progress** shows each step as it starts and completes (spinner â†’ check with the summary).
+- **Analysis progress** shows each step as it starts and completes (spinner → check with the summary).
 - **Priorities** are fully editable: edit, add, remove, reorder (buttons rather than drag-and-drop, so it works by
   keyboard and on touch). Empty priorities block continuing.
 - **Recommendations** stream into rendered Markdown. Each answer has Stop, Copy (raw Markdown) and Regenerate/Retry;
   a follow-up box continues the conversation. A stopped or interrupted answer keeps what was received.
 - **Changing input**
-  - Edit the briefing after analysing â†’ the primary button becomes "Re-analyse" and a note warns that priorities and
-    recommendations will be replaced. Unchanged â†’ "Continue" just moves on (no wasted call).
-  - Go back and change priorities â†’ re-approving regenerates; approving unchanged priorities just returns.
+  - Edit the briefing after analysing → the primary button becomes "Re-analyse" and a note warns that priorities and
+    recommendations will be replaced. Unchanged → "Continue" just moves on (no wasted call).
+  - Go back and change priorities → re-approving regenerates; approving unchanged priorities just returns.
   - Starting any new run aborts the previous one.
 - **Responsive/a11y:** single column, 44px touch targets, 
   labelled controls, `role="alert"` for errors, a polite live region for status (deltas are
@@ -53,12 +55,12 @@ npm test --prefix client      # Karma/Jasmine â€” 26 specs
 
 ```
 client/src/app/
-  core/    models Â· sse-parser Â· run-stream (fetch + ReadableStream) Â· markdown Â· api.service
-  state/   workflow.store.ts      â€“ all workflow state as signals
-  features/ briefing-step Â· priorities-step Â· recommendations-step
+  core/    models · sse-parser · run-stream (fetch + ReadableStream) · markdown · api.service
+  state/   workflow.store.ts      – all workflow state as signals
+  features/ briefing-step · priorities-step · recommendations-step
   shared/  markdown-view
 server/src/
-  app.ts Â· http/(sse, body) Â· handlers/(analyze, generate) Â· providers/(types, openai-compatible, mock, index)
+  app.ts · http/(sse, body) · handlers/(analyze, generate) · providers/(types, openai-compatible, mock, index)
 ```
 
 **Streaming reliability**
@@ -69,16 +71,16 @@ server/src/
   event is `interrupted` unless the user aborted. HTTP errors (e.g. 400) become `failed` with a retryable flag.
 - **Stale-request protection:** the store keeps one active run. `startRun` aborts the previous controller and hands back
   an `isCurrent()` guard checked by every callback and continuation, so a superseded request can't write state.
-- Deltas are coalesced per animation frame, so Markdown is parsed ~60Ã—/s at most rather than per token.
+- Deltas are coalesced per animation frame, so Markdown is parsed ~60×/s at most rather than per token.
 - Server: validates before opening the stream (plain 400), owns `seq`, never writes after a terminal event, aborts the
   upstream LLM request when the client disconnects, and fails with `empty_response` if the model returns no text.
-  Provider failures map to `run.failed` codes (`rate_limited`, `provider_auth`, `provider_unavailable`, â€¦) with correct
+  Provider failures map to `run.failed` codes (`rate_limited`, `provider_auth`, `provider_unavailable`, …) with correct
   `retryable` flags and no provider internals.
 
 **Safe handling of model output.** Markdown is parsed with **marked**, then sanitised with **DOMPurify** using an
 allow-list of tags/attributes and only `http(s)`/`mailto` URLs. Images are removed entirely (remote images are an
 exfiltration channel), links get `target=_blank rel="noopener noreferrer nofollow"`. Because DOMPurify has already
-sanitised the HTML, the result is passed to `[innerHTML]` via `bypassSecurityTrustHtml` â€” otherwise Angular's own
+sanitised the HTML, the result is passed to `[innerHTML]` via `bypassSecurityTrustHtml` — otherwise Angular's own
 sanitiser would strip the link attributes. On the prompt side, briefing/priorities are fenced in tags and the model is
 told to treat them as data (a mitigation, not a guarantee).
 
@@ -89,7 +91,7 @@ told to treat them as data (a mitigation, not a guarantee).
 
 ## Tradeoffs / not done
 
-- Node server uses type-stripping (no build step, zero runtime deps) â€” this is why the server TS is "erasable syntax only".
+- Node server uses type-stripping (no build step, zero runtime deps) — this is why the server TS is "erasable syntax only".
 - No automatic reconnect or token-level resume (explicitly out of scope): an interrupted answer shows what arrived and
   offers Retry, which restarts the generation with a new `runId`.
 - Conversation history is sent in full each time and is not truncated/summarised; the server caps message count/size.
